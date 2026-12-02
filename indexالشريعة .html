@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>منصة الدفعة 14 - كلية الشريعة - جامعة لعيون</title>
+<style>
+:root{--bg:#faf7f0;--cd:#fff;--tx:#1c1b18;--mu:#6b675d;--ac:#b8860b;--a2:#fff3cf;--bd:#e6dfcf;--ok:#1d7a46;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--cd:#221f17;--tx:#f2eee3;--mu:#a39d8c;--ac:#e0b043;--a2:#3a3115;--bd:#3a352a;--ok:#5cc58a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17150f;--cd:#221f17;--tx:#f2eee3;--mu:#a39d8c;--ac:#e0b043;--a2:#3a3115;--bd:#3a352a;--ok:#5cc58a;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+.w{max-width:720px;margin:0 auto;padding:14px}h1{font-size:20px;margin:6px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{flex:none}
+button,input,select{font:inherit;color:var(--tx)}
+button{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.sm{padding:4px 9px;font-size:13px}button.bad{color:var(--bad)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin-bottom:8px}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.cd div{background:var(--a2);border-radius:12px;padding:10px 2px}.cd b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.cd span{font-size:12px;color:var(--mu)}
+.st{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.st div{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.st b{font-size:22px;display:block}.st span{font-size:12px;color:var(--mu)}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.r:last-child{border:0}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--a2);color:var(--ac);display:grid;place-items:center;font-weight:700;font-size:13px}
+.n.g{background:var(--ac);color:#fff}.i{flex:1;min-width:0}.i small{color:var(--mu);display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:4px 10px;font-size:13px}
+.tg{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tg .ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.m{padding:8px 10px;border-radius:10px;background:var(--a2);margin-bottom:10px;font-size:14px}.e{color:var(--bad)}
+.hero{background:linear-gradient(135deg,#6b4e0a,#b8860b 60%,#e0b043);color:#fff;border-radius:18px;padding:22px 16px;text-align:center;margin-bottom:14px;box-shadow:0 6px 18px rgba(184,134,11,.25)}.hero .cap{font-size:38px;line-height:1}.hero h1{color:#fff;font-size:24px;margin:6px 0 2px}.hero p{margin:0;font-size:16px;font-weight:600}.hero small{opacity:.85;font-size:12px}.c{box-shadow:0 1px 4px rgba(0,0,0,.05)}.tabs button{border-radius:20px}.ak{margin:8px 0;font-size:14px}.ak label{display:flex;gap:8px;align-items:flex-start}.ak input{width:auto;margin:4px 0 0}.ov{overflow-x:auto}
+</style></head><body><div class="w">
+<div class="hero"><div class="cap">🎓</div><h1>منصة الدفعة 14</h1><p>كلية الشريعة · جامعة لعيون</p><small>اللجنة التحضيرية لحفل التخرج</small></div>
+<div class="tabs" id="tabs"></div><div id="v"></div></div>
+<script>
+const EQ=[["gown","لباس التخرج"],["cap","القبعة"],["card","بطاقة الدخول"],["gift","الهدية/الدرع"]];
+let db=null,U=null,uid=null,adm=false,tab="home",fil="",q="",msg="",err="";
+let A={},S={},P={},E={},cfg={date:"2027-05-28",fee:0},ready={s:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=n=>Number(n||0).toLocaleString("ar-EG");
+const ids=()=>Object.keys(S);
+const ranked=()=>ids().filter(i=>P[i]).sort((a,b)=>P[a].paidAt-P[b].paidAt);
+const majors=()=>[...new Set(ids().map(i=>S[i].major))].sort();
+function tabsList(){const t=[["home","الرئيسية"],["reg","التسجيل"],["rec","استلام المعدات"],["honor","لائحة التكريم"]];if(adm)t.push(["adm","الإدارة"]);return t}
+function draw(){
+ $("tabs").innerHTML=tabsList().map(([k,l])=>`<button class="${tab===k?"on":""}" data-t="${k}">${l}</button>`).join("");
+ $("tabs").onclick=e=>{const k=e.target.dataset.t;if(k){tab=k;msg=err="";draw()}};
+ let h="";
+ if(!db)h=`<div class="m">يجب فتح الصفحة بعد تسجيل الدخول إلى حسابك لتعمل المنصة.</div>`;
+ else if(tab==="home")h=home();else if(tab==="reg")h=reg();else if(tab==="rec")h=rec();else if(tab==="honor")h=honor();else h=admin();
+ $("v").innerHTML=h;bind();tick();
+}
+function home(){
+ const r=ranked(),tot=r.reduce((a,i)=>a+Number(P[i].amount||0),0),del=ids().filter(i=>E[i]&&EQ.every(([k])=>E[i][k])).length;
+ return `<div class="c"><h2>الوقت المتبقي للحفل</h2><div class="cd" id="cd"></div><div class="sub" style="margin:8px 0 0;text-align:center">${esc(cfg.date)}</div></div>
+ <div class="c"><h2>الإحصائيات</h2><div class="st"><div><b>${nf(ids().length)}</b><span>طالب مسجَّل</span></div><div><b>${nf(r.length)}</b><span>دفعوا الرسوم</span></div><div><b>${nf(ids().length-r.length)}</b><span>لم يدفعوا بعد</span></div><div><b>${nf(tot)}</b><span>إجمالي المحصَّل</span></div><div><b>${nf(del)}</b><span>استلموا كل المعدات</span></div><div><b>${nf(Object.keys(A).length)}</b><span>أقرّوا باستلام معداتهم</span></div></div></div>`;
+}
+function reg(){
+ const me=S[uid];
+ if(me)return `<div class="c"><h2>تم تسجيلك ✅</h2><div class="i">${esc(me.name)}<small>${esc(me.major)} · رقم التسجيل ${esc(me.reg)}</small></div><div class="m" style="margin-top:10px">${P[uid]?`دفعت الرسوم، ترتيبك في لائحة التكريم: <b>${nf(ranked().indexOf(uid)+1)}</b>`:"لم تُسجَّل رسومك بعد، تواصل مع اللجنة المالية."}</div></div>`;
+ return `<div class="c"><h2>تسجيل طالب متخرج</h2>${msg?`<div class="m">${msg}</div>`:""}${err?`<div class="m e">${err}</div>`:""}
+ <input id="fn" placeholder="الاسم الكامل"><input id="fm" placeholder="التخصص"><input id="fr" placeholder="رقم التسجيل في الجامعة" inputmode="numeric"><button class="pri" id="go">تسجيل</button></div>`;
+}
+function rec(){
+ const me=S[uid];
+ if(!me)return `<div class="c"><h2>استلام المعدات</h2><div class="m">سجّل نفسك أولاً من تبويب التسجيل.</div></div>`;
+ const d=EQ.filter(([k])=>E[uid]&&E[uid][k]);
+ if(!d.length)return `<div class="c"><h2>استلام المعدات</h2><div class="m">لم تسجّل اللجنة تسليمك أي معدات بعد.</div></div>`;
+ const list=d.map(e=>e[1]).join("، ");
+ if(A[uid])return `<div class="c"><h2>تم الإقرار ✅</h2><div class="m">أقررت باستلام (${esc(A[uid].items.map(k=>(EQ.find(e=>e[0]===k)||[0,k])[1]).join("، "))}) سليمة بتاريخ ${new Date(A[uid].at).toLocaleDateString("ar")}.</div></div>`;
+ return `<div class="c"><h2>إقرار استلام المعدات</h2><div class="i">${esc(me.name)}<small>${esc(me.major)} · ${esc(me.reg)}</small></div><div class="m" style="margin-top:10px">المعدات المسجَّلة لك: <b>${esc(list)}</b></div><div class="ak"><label><input type="checkbox" id="ackc"><span>أقرّ بأنني استلمت المعدات المذكورة أعلاه سليمة وكاملة، وأتحمّل مسؤوليتها بعد الاستلام، ولا تتحمّل اللجنة التحضيرية أي مسؤولية عنها بعد ذلك.</span></label></div><button class="pri" id="ack">تأكيد الاستلام</button></div>`;
+}
+function honor(){
+ let r=ranked();const all=r;if(fil)r=r.filter(i=>S[i].major===fil);
+ const chips=`<div class="chips"><button class="${fil?"":"on"}" data-f="">الكل</button>${majors().map(m=>`<button class="${fil===m?"on":""}" data-f="${esc(m)}">${esc(m)}</button>`).join("")}</div>`;
+ return `<div class="c"><h2>لائحة التكريم (حسب أسبقية الدفع)</h2>${chips}${r.length?r.map(i=>`<div class="r"><div class="n ${all.indexOf(i)<3?"g":""}">${nf(all.indexOf(i)+1)}</div><div class="i">${esc(S[i].name)}<small>${esc(S[i].major)}</small></div></div>`).join(""):'<div class="sub">لا أحد بعد.</div>'}</div>`;
+}
+function admin(){
+ const l=ids().filter(i=>(!q||(S[i].name+S[i].reg+S[i].major).includes(q))).sort((a,b)=>S[a].name.localeCompare(S[b].name,"ar"));
+ return `<div class="c"><h2>الإعدادات</h2><input id="cdt" type="date" value="${esc(cfg.date)}"><input id="cfe" type="number" placeholder="رسوم التخرج" value="${cfg.fee||""}"><button class="sm" id="svc">حفظ</button> <button class="sm" id="csv">تصدير CSV</button></div>
+ <div class="c"><h2>إضافة طالب يدوياً</h2>${err?`<div class="m e">${err}</div>`:""}<input id="an" placeholder="الاسم"><input id="am" placeholder="التخصص"><input id="ar" placeholder="رقم التسجيل" inputmode="numeric"><button id="adda">إضافة</button></div>
+ <div class="c"><h2>الطلاب (${nf(l.length)})</h2><input id="sq" placeholder="بحث بالاسم أو الرقم أو التخصص" value="${esc(q)}">${l.map(i=>`<div class="r" style="align-items:flex-start"><div class="i"><b>${esc(S[i].name)}</b><small>${esc(S[i].major)} · ${esc(S[i].reg)}${A[i]?` · ✅ أقرّ بالاستلام ${new Date(A[i].at).toLocaleDateString("ar")} <a href="#" data-a="${i}" style="color:var(--bad)">إلغاء</a>`:""}</small>
+ <div class="tg"><button class="sm ${P[i]?"ok":""}" data-p="${i}">${P[i]?"دفع ✔ (إلغاء)":"تسجيل الدفع"}</button>${EQ.map(([k,n])=>`<button class="sm ${E[i]&&E[i][k]?"ok":""}" data-e="${i}|${k}">${n}</button>`).join("")}<button class="sm bad" data-d="${i}">حذف</button></div></div></div>`).join("")}</div>`;
+}
+function bind(){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{fil=b.dataset.f;draw()});
+ on("go",()=>add($("fn").value,$("fm").value,$("fr").value,uid));
+ on("adda",()=>add($("an").value,$("am").value,$("ar").value,null));
+ on("svc",async()=>{try{await db.doc("settings/main").set({date:$("cdt").value||cfg.date,fee:Number($("cfe").value||0)})}catch(x){err="تعذر الحفظ"}});
+ on("csv",csv);
+ on("ack",async()=>{if(!$("ackc").checked)return;if(!confirm("بعد التأكيد لا يمكنك التراجع، هل أنت متأكد؟"))return;const it=EQ.filter(([k])=>E[uid]&&E[uid][k]).map(e=>e[0]);try{await db.doc("acks/"+uid).set({at:Date.now(),items:it})}catch(x){}});
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{try{await db.doc("acks/"+b.dataset.a).delete()}catch(x){}});
+ const sq=$("sq");if(sq)sq.oninput=()=>{q=sq.value;const p=sq.selectionStart;draw();const n=$("sq");n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{const i=b.dataset.p;try{P[i]?await db.doc("payments/"+i).delete():await db.doc("payments/"+i).set({paidAt:Date.now(),amount:cfg.fee||0})}catch(x){}});
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=async()=>{const[i,k]=b.dataset.e.split("|");const c={...(E[i]||{})};c[k]=!c[k];try{await db.doc("equipment/"+i).set(c)}catch(x){}});
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const i=b.dataset.d;if(!confirm("حذف هذا الطالب؟"))return;try{await db.doc("students/"+i).delete();await db.doc("payments/"+i).delete();await db.doc("equipment/"+i).delete();await db.doc("acks/"+i).delete()}catch(x){}});
+}
+async function add(n,m,r,id){
+ n=n.trim();m=m.trim();r=r.trim();err=msg="";
+ if(!n||!m||!r){err="أكمل كل الحقول";return draw()}
+ if(ids().some(i=>S[i].reg===r)){err="رقم التسجيل مسجَّل من قبل";return draw()}
+ try{const d={name:n,major:m,reg:r,at:Date.now()};id?await db.doc("students/"+id).set(d):await db.collection("students").add(d);msg="تم التسجيل بنجاح"}
+ catch(x){err="تعذر التسجيل، حاول مرة أخرى"}draw();
+}
+async function csv(){
+ const rk=ranked();const rows=[["الترتيب","الاسم","التخصص","رقم التسجيل","الرسوم",...EQ.map(e=>e[1])]];
+ ids().sort((a,b)=>(P[a]?rk.indexOf(a)+1:9999)-(P[b]?rk.indexOf(b)+1:9999)).forEach(i=>rows.push([P[i]?rk.indexOf(i)+1:"",S[i].name,S[i].major,S[i].reg,P[i]?"مدفوع":"غير مدفوع",...EQ.map(([k])=>E[i]&&E[i][k]?"نعم":"لا")]));
+ const t="\ufeff"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+ try{const d=await claude.use("downloads");if(d)await d.save({filename:"graduates.csv",data:new Blob([t],{type:"text/csv"})})}catch(x){}
+}
+function tick(){
+ const el=$("cd");if(!el)return;const ms=new Date(cfg.date+"T00:00:00")-Date.now();
+ if(ms<=0){el.innerHTML='<div style="grid-column:1/5">حان موعد الحفل 🎉</div>';return}
+ const s=Math.floor(ms/1000),v=[[Math.floor(s/86400),"يوم"],[Math.floor(s%86400/3600),"ساعة"],[Math.floor(s%3600/60),"دقيقة"],[s%60,"ثانية"]];
+ el.innerHTML=v.map(([a,b])=>`<div><b>${nf(a)}</b><span>${b}</span></div>`).join("");
+}
+setInterval(tick,1000);draw();
+(async()=>{
+ try{
+  db=await claude.use("db");U=await claude.use("user");
+  if(!db){draw();return}
+  uid=U?await U.id():null;adm=U?await U.canEdit():false;
+  const sub=(p,f)=>db.collection(p).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());f(o);draw()});
+  sub("students",o=>S=o);sub("payments",o=>P=o);sub("equipment",o=>E=o);sub("acks",o=>A=o);
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};draw()});
+ }catch(x){}
+ draw();
+})();
+</script></body></html>
